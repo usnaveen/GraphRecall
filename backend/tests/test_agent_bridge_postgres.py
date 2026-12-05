@@ -243,3 +243,31 @@ async def test_feed_state_machine_batch_atomicity_cap_audit(pg):
     results = await asyncio.gather(*[(lim1 if i % 2 else lim2).hit("t", 5, 3600)
                                      for i in range(8)])
     assert sum(results) == 5
+
+
+async def test_stale_pending_feed_items_expire_postgres(pg):
+    from datetime import datetime, timedelta, timezone
+
+    from backend.agent_bridge.repository import PostgresBridgeRepository
+
+    repo = PostgresBridgeRepository(pg)
+    a, b = await _user(pg, "a-expire@x"), await _user(pg, "b-expire@x")
+    today = datetime.now(timezone.utc).date()
+
+    async def add(user, days_ago, url, status=None):
+        row, _ = await repo.insert_feed_item(
+            user, _feed(source_url=url, target_date=today - timedelta(days=days_ago)))
+        if status:
+            await repo.set_feed_item_status(user, str(row["id"]), status)
+        return str(row["id"])
+
+    stale = await add(a, 8, "https://e.com/stale")
+    edge = await add(a, 7, "https://e.com/edge")
+    approved = await add(a, 30, "https://e.com/approved", "approved")
+    other = await add(b, 8, "https://e.com/other")
+
+    assert await repo.expire_feed_items(a) == 1
+    assert await repo.expire_feed_items(None) == 1
+    assert await repo.expire_feed_items(None) == 0
+    status = {str(r["id"]): r["status"] for u in (a, b) for r in await repo.list_feed_items(u)}
+    assert status == {stale: "expired", edge: "pending", approved: "approved", other: "expired"}
