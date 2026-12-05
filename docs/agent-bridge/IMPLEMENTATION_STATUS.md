@@ -196,14 +196,15 @@ throwaway `pgserver` instance, never a real GraphRecall database.
    (`GET /api/agent-bridge/feed-items` plus approve/reject), Settings → Connected agents
    (create/copy/revoke keys, last used), and an "Ask my agent" action in chat with a
    pending bubble driven by `/requests/{id}/stream`.
-2. **Deploy config:** set `AGENT_BRIDGE_ENABLED`, `AGENT_KEY_PEPPER` (required in
-   production now), `AGENT_BRIDGE_ALLOWED_HOSTS` if the host is not `RENDER_EXTERNAL_HOSTNAME`,
-   and the webhook env. Schedule `python -m backend.agent_bridge.jobs`.
+2. ~~**Deploy config:**~~ Done: `deploy/env.prod.example` has `AGENT_BRIDGE_ENABLED`,
+   `AGENT_KEY_PEPPER`, `AGENT_BRIDGE_ALLOWED_HOSTS`, `PUBLIC_BASE_URL` and the webhook env, and
+   the `agent-bridge-sweep` service in `deploy/compose.prod.yml` runs
+   `python -m backend.agent_bridge.jobs` every 10 minutes.
 3. **Chat handoff:** offer "ask my agent" as a tool in the chat graph, or a client button
    (see the TODO in `routers/chat.py`). Then show answers inside the conversation, and
    optionally save them to `chat_messages`.
 4. **Retention:** prune `agent_rate_limits` windows and old `agent_audit_log` rows.
-5. **Expiry jobs:** schedule the request sweep (done in code), and add expiry of stale
+5. **Expiry jobs:** `python -m backend.agent_bridge.jobs` is scheduled (item 2); still add expiry of stale
    pending feed items (the `expired` transition exists; nothing sets it yet).
 6. **Better reads:** semantic `search_concepts` via `retrieval_service`, exam/goal
    context in the profile, and the user's timezone for "today".

@@ -7,6 +7,7 @@ One VPS (Hetzner CPX31, 4 vCPU / 8 GB, Ubuntu 24.04) running `deploy/compose.pro
 | `caddy` | HTTPS (Let's Encrypt) | 160 MB |
 | `api` | FastAPI, 2 workers | 1.5 GB |
 | `agent-worker` | always-on agent | 768 MB |
+| `agent-bridge-sweep` | expires stale agent-bridge requests every 10 min | 256 MB |
 | `postgres` | pgvector, PG 17 | 2 GB |
 | `neo4j` | 5 Community + APOC | 2.5 GB |
 | `migrate` | one-shot, runs before api/worker | — |
@@ -22,6 +23,7 @@ Backups go nightly to Cloudflare R2, and a CI restore drill runs every week. Cho
 4. GitHub repository secrets `DEPLOY_HOST` and `DEPLOY_SSH_KEY`, and a `production` environment (add yourself as required reviewer, so each deploy waits for your approval).
 5. **Sign in with Apple** (Apple Developer account): enable the capability on the App ID `com.usnaveen.graphrecall`, then create a key with "Sign in with Apple" under Certificates, IDs & Profiles > Keys. Put its Key ID, your Team ID and the `.p8` contents in `APPLE_KEY_ID`, `APPLE_TEAM_ID` and `APPLE_PRIVATE_KEY`. Without them, account deletion can't revoke Apple tokens (App Store guideline 5.1.1(v)), and the API refuses to start with Apple sign-in on.
 6. `SESSION_SECRET`: `openssl rand -base64 48`. It signs session tokens; never rotate it casually (see `env.prod.example`).
+7. `AGENT_KEY_PEPPER`: `openssl rand -base64 48`, plus `AGENT_BRIDGE_ALLOWED_HOSTS` and `PUBLIC_BASE_URL` set to the API domain. With `AGENT_BRIDGE_ENABLED=1` and no pepper the API refuses to start. Rotating the pepper invalidates every agent key.
 
 **Then run:**
 

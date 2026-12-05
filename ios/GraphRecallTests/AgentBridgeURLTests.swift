@@ -4,9 +4,8 @@ import XCTest
 #endif
 
 /// Unit tests for the agent-bridge link gate, date parsing, feed-type fallback and polling policy.
-/// TODO(agent-bridge-ios): add a `GraphRecallTests` unit-test target to project.yml (only UI tests
-/// exist today). These also run on Linux by compiling them together with the model files
-/// (see docs/AGENT_BRIDGE_IOS.md → Verification).
+/// Runs in the `GraphRecallTests` unit-test target (hosted by the app). These also run on Linux
+/// by compiling them together with the model files (see docs/AGENT_BRIDGE_IOS.md → Verification).
 final class AgentBridgeURLTests: XCTestCase {
     func testAllowsHTTPAndHTTPS() {
         XCTAssertNotNil(AgentBridgeURL.safe("https://arxiv.org/abs/2106.09685"))

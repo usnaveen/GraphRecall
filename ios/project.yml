@@ -80,6 +80,7 @@ targets:
               - $(GOOGLE_REVERSED_CLIENT_ID)
     scheme:
       testTargets:
+        - GraphRecallTests
         - GraphRecallUITests
 
   GraphRecallWidget:
@@ -139,6 +140,18 @@ targets:
               NSExtensionActivationSupportsText: true
               NSExtensionActivationSupportsWebURLWithMaxCount: 1
               NSExtensionActivationSupportsWebPageWithMaxCount: 1
+
+  GraphRecallTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: GraphRecallTests
+    dependencies:
+      - target: GraphRecall
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.usnaveen.graphrecall.tests
+        GENERATE_INFOPLIST_FILE: true
 
   GraphRecallUITests:
     type: bundle.ui-testing
