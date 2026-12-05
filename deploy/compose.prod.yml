@@ -7,7 +7,7 @@
 #
 # Memory is capped per service so a bulk book ingest can't OOM-kill Postgres. Budget (8 GB box):
 #   neo4j 2.5 GB (heap 1 GB + page cache 1 GB) / postgres 2 GB / api 1.5 GB / worker 0.75 GB /
-#   caddy 0.15 GB / leaves ~1 GB for the OS and backups.
+#   agent-bridge-sweep 0.25 GB (mostly idle) / caddy 0.15 GB / leaves ~0.8 GB for the OS and backups.
 
 name: graphrecall
 
@@ -106,6 +106,18 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
       neo4j: { condition: service_healthy }
+
+  # Agent bridge maintenance every 10 minutes (backend/agent_bridge/jobs.py): moves stale
+  # "ask my agent" requests to expired/failed and expires old pending agent cards. Reads do the
+  # same lazily per user, so this only tidies rows for users who stop polling. The tables come
+  # from migrations, so with AGENT_BRIDGE_ENABLED off each run is a cheap no-op.
+  agent-bridge-sweep:
+    <<: *app
+    command: ["sh", "-c", "while true; do python -m backend.agent_bridge.jobs; sleep 600; done"]
+    init: true                   # tini forwards SIGTERM so the loop stops promptly
+    mem_limit: 256m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
 
   caddy:
     image: caddy:2

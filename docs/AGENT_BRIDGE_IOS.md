@@ -68,7 +68,7 @@ All error copy lives in `AgentBridgeErrorCopy` (`AgentBridgeModels.swift`).
 1. ~~**Build in Xcode**~~ Done in the merge into `feat/knowledge-map`: builds with the iOS 26 SDK.
    The only change needed was `GRButtonStyle(kind:)`, which our base replaced with the native
    glass `.grButton(_:fullWidth:compact:)` modifier.
-2. **Add a `GraphRecallTests` unit-test target** to `project.yml`, and add `ios/GraphRecallTests/AgentBridgeURLTests.swift` to it.
+2. ~~**Add a `GraphRecallTests` unit-test target**~~ Done: `project.yml` and the Xcode project have a hosted unit-test target with `AgentBridgeURLTests.swift`, and the `GraphRecall` scheme runs it (`xcodebuild test -scheme GraphRecall -only-testing:GraphRecallTests`).
 3. **Record a "done" interaction for agent cards.** The "Done" chip on a feed agent card currently only advances the feed. It needs a backend seen/dismiss interaction (backend TODO in `feed_integration.py`).
 4. **Replace polling with SSE.** Use `GET /requests/{id}/stream` through `ChatSSEClient`, or push notifications when an answer lands (backend TODO in `tools.submit_answer`).
 5. **Show agent answers in chat history.** They currently live only in `AgentAskStore`, are restored by id from UserDefaults, and are not scoped to a conversation.

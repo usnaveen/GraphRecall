@@ -44,6 +44,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "B0FD9F431D6138B8B9624EED"
+               BuildableName = "GraphRecallTests.xctest"
+               BlueprintName = "GraphRecallTests"
+               ReferencedContainer = "container:GraphRecall.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "77E3CCCF05E42DD0B05424F0"
                BuildableName = "GraphRecallUITests.xctest"
                BlueprintName = "GraphRecallUITests"

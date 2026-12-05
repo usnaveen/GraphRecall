@@ -115,6 +115,7 @@
 		FA6DF024AC57CC1013CFBD71 /* NoteScopePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CFDF20FCD17237DD59571A4 /* NoteScopePicker.swift */; };
 		FE7A11C962F00CC8ECC0E618 /* ConceptDumpModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 877AC1570FFB645C19F03AF7 /* ConceptDumpModels.swift */; };
 		FE88C8AD22B9E8AF04B3BF7B /* ScanCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2096EF6D52D11205391033 /* ScanCapture.swift */; };
+		E947CD298A37C5E76DB58179 /* AgentBridgeURLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B630C37AA8FCB5903CB64F /* AgentBridgeURLTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -133,6 +134,13 @@
 			remoteInfo = GraphRecallWidget;
 		};
 		4311D4F73CAB688AAB74B2E9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 58A326263FD3FBD5204F1BD0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 236E2681596A4802F2FE3773;
+			remoteInfo = GraphRecall;
+		};
+		4CD03D7147746C166E7A5364 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 58A326263FD3FBD5204F1BD0 /* Project object */;
 			proxyType = 1;
@@ -270,6 +278,8 @@
 		FC24D0DCBD4999EB897FAA2B /* ReviewSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewSessionView.swift; sourceTree = "<group>"; };
 		FC3DACDD0BD923154E327652 /* AgentInboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentInboxView.swift; sourceTree = "<group>"; };
 		FFEB0867569B5D9A228B3E7C /* ChatModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatModels.swift; sourceTree = "<group>"; };
+		C6B630C37AA8FCB5903CB64F /* AgentBridgeURLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentBridgeURLTests.swift; sourceTree = "<group>"; };
+		7BC7D539518D081B0BE8A64F /* GraphRecallTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GraphRecallTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -301,6 +311,7 @@
 				EE6AC80C0DC53441CB9FA0CD /* Config */,
 				1256D2A7828AB87225F5AC2B /* GraphRecall */,
 				0E8CCFB68761D24D8C412B7E /* GraphRecallShare */,
+				15830AAEB820C7E15DAF7CF0 /* GraphRecallTests */,
 				B02E2EA3134B54920D43E7BE /* GraphRecallUITests */,
 				F7A39F48C36F1079343435C7 /* GraphRecallWidget */,
 				AEB272C9F0BFDAB567D742BD /* Shared */,
@@ -548,6 +559,7 @@
 			children = (
 				DDDDE8140031142096BC86BF /* GraphRecall.app */,
 				5C70EAAF05F4CDA100854C26 /* GraphRecallShare.appex */,
+				7BC7D539518D081B0BE8A64F /* GraphRecallTests.xctest */,
 				4F2A42135005D5FC3959526A /* GraphRecallUITests.xctest */,
 				354919E7BDFE313704962EDC /* GraphRecallWidget.appex */,
 			);
@@ -619,6 +631,14 @@
 			path = GraphRecallWidget;
 			sourceTree = "<group>";
 		};
+		15830AAEB820C7E15DAF7CF0 /* GraphRecallTests */ = {
+			isa = PBXGroup;
+			children = (
+				C6B630C37AA8FCB5903CB64F /* AgentBridgeURLTests.swift */,
+			);
+			path = GraphRecallTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -644,6 +664,24 @@
 			productName = GraphRecall;
 			productReference = DDDDE8140031142096BC86BF /* GraphRecall.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B0FD9F431D6138B8B9624EED /* GraphRecallTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3DB50E21690406CCC4B00D17 /* Build configuration list for PBXNativeTarget "GraphRecallTests" */;
+			buildPhases = (
+				7816E927DCFF5F9A41D20F9F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9E2FBB89A8D71B2578CAC5C1 /* PBXTargetDependency */,
+			);
+			name = GraphRecallTests;
+			packageProductDependencies = (
+			);
+			productName = GraphRecallTests;
+			productReference = 7BC7D539518D081B0BE8A64F /* GraphRecallTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		77E3CCCF05E42DD0B05424F0 /* GraphRecallUITests */ = {
 			isa = PBXNativeTarget;
@@ -710,6 +748,10 @@
 					236E2681596A4802F2FE3773 = {
 						DevelopmentTeam = "";
 					};
+					B0FD9F431D6138B8B9624EED = {
+						DevelopmentTeam = "";
+						TestTargetID = 236E2681596A4802F2FE3773;
+					};
 					77E3CCCF05E42DD0B05424F0 = {
 						DevelopmentTeam = "";
 						TestTargetID = 236E2681596A4802F2FE3773;
@@ -742,6 +784,7 @@
 				236E2681596A4802F2FE3773 /* GraphRecall */,
 				C338EA26631F479BC85F9B40 /* GraphRecallWidget */,
 				9D90AA2BDD16CF933F3EF6E1 /* GraphRecallShare */,
+				B0FD9F431D6138B8B9624EED /* GraphRecallTests */,
 				77E3CCCF05E42DD0B05424F0 /* GraphRecallUITests */,
 			);
 		};
@@ -898,6 +941,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7816E927DCFF5F9A41D20F9F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E947CD298A37C5E76DB58179 /* AgentBridgeURLTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -915,6 +966,11 @@
 			isa = PBXTargetDependency;
 			target = C338EA26631F479BC85F9B40 /* GraphRecallWidget */;
 			targetProxy = 305191BBA4A46B84D47867C1 /* PBXContainerItemProxy */;
+		};
+		9E2FBB89A8D71B2578CAC5C1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 236E2681596A4802F2FE3773 /* GraphRecall */;
+			targetProxy = 4CD03D7147746C166E7A5364 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1194,6 +1250,40 @@
 			};
 			name = Release;
 		};
+		035F446503C63F0D1B0AFC36 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.usnaveen.graphrecall.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GraphRecall.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GraphRecall";
+			};
+			name = Debug;
+		};
+		3188D1EB85B16BE4B5A5729E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.usnaveen.graphrecall.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GraphRecall.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GraphRecall";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1238,6 +1328,15 @@
 			buildConfigurations = (
 				132C12B2BDF0780C65781365 /* Debug */,
 				CD9951ECF0692EC4817007E6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3DB50E21690406CCC4B00D17 /* Build configuration list for PBXNativeTarget "GraphRecallTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				035F446503C63F0D1B0AFC36 /* Debug */,
+				3188D1EB85B16BE4B5A5729E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
