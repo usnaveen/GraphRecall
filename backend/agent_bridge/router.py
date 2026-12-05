@@ -140,6 +140,10 @@ async def list_feed_items(
     user: dict = Depends(get_current_user),
     svc: BridgeServices = Depends(get_bridge_services),
 ):
+    if status in (None, "pending", "expired"):
+        # Stale pending cards are expired lazily, so the inbox is right even if the
+        # global job (backend.agent_bridge.jobs) is not scheduled.
+        await svc.repo.expire_feed_items(_uid(user))
     rows = await svc.repo.list_feed_items(_uid(user), status=status, target_date=target_date,
                                           limit=limit)
     return {"items": [_jsonable(r) for r in rows]}

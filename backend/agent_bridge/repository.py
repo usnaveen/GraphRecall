@@ -25,6 +25,9 @@ from backend.agent_bridge.keys import generate_key
 DEFAULT_LEASE_SECONDS = 15 * 60
 DEFAULT_MAX_ATTEMPTS = 3
 DEFAULT_REQUEST_TTL = timedelta(days=2)
+# A pending agent card whose target day is more than this many days ago is expired:
+# the user never reviewed it, and it is stale news by now.
+FEED_PENDING_MAX_AGE_DAYS = 7
 
 FEED_STATUSES = {"pending", "approved", "rejected", "expired"}
 REQUEST_TERMINAL = {"answered", "failed", "cancelled", "expired"}
@@ -66,6 +69,11 @@ def is_uuid(value: Any) -> bool:
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _feed_cutoff(max_age_days: int) -> date:
+    """Pending items with a target_date before this day are stale."""
+    return _now().date() - timedelta(days=max_age_days)
 
 
 class BridgeRepository(ABC):
@@ -132,6 +140,18 @@ class BridgeRepository(ABC):
     ) -> Optional[dict]:
         """Returns the row, None if not found/not owned; raises
         :class:`InvalidTransitionError` if ``FEED_TRANSITIONS`` forbids the change."""
+
+    @abstractmethod
+    async def expire_feed_items(
+        self, user_id: Optional[str] = None, max_age_days: int = FEED_PENDING_MAX_AGE_DAYS
+    ) -> int:
+        """Move ``pending`` items whose ``target_date`` is more than ``max_age_days`` before
+        today (UTC) to ``expired``, and return how many changed. ``reviewed_at`` is left
+        alone: the user never reviewed them.
+
+        Called lazily (scoped to one user) when the app lists feed items, and globally
+        (``user_id=None``) from :func:`backend.agent_bridge.jobs.expire_stale_feed_items`.
+        """
 
     @abstractmethod
     async def owned_feed_item_ids(self, user_id: str, item_ids: list[str]) -> set[str]: ...
@@ -405,6 +425,22 @@ class PostgresBridgeRepository(BridgeRepository):
         if not cur:
             return None
         raise InvalidTransitionError(cur[0]["status"], status)
+
+    async def expire_feed_items(self, user_id=None, max_age_days=FEED_PENDING_MAX_AGE_DAYS):
+        rows = await self.pg.execute_query(
+            """
+            WITH expired AS (
+                UPDATE agent_feed_items SET status = 'expired'
+                WHERE status = 'pending'
+                  AND target_date < CAST(:cutoff AS DATE)
+                  AND (CAST(:user_id AS UUID) IS NULL OR user_id = CAST(:user_id AS UUID))
+                RETURNING 1
+            )
+            SELECT COUNT(*) AS n FROM expired
+            """,
+            {"user_id": user_id, "cutoff": _feed_cutoff(max_age_days)},
+        )
+        return int(rows[0]["n"]) if rows else 0
 
     async def owned_feed_item_ids(self, user_id, item_ids):
         item_ids = [i for i in item_ids if is_uuid(i)]
@@ -769,6 +805,17 @@ class InMemoryBridgeRepository(BridgeRepository):
             r["status"] = status
             r["reviewed_at"] = _now()
         return dict(r)
+
+    async def expire_feed_items(self, user_id=None, max_age_days=FEED_PENDING_MAX_AGE_DAYS):
+        cutoff = _feed_cutoff(max_age_days)
+        n = 0
+        for r in self.feed.values():
+            if user_id is not None and r["user_id"] != user_id:
+                continue
+            if r["status"] == "pending" and r["target_date"] < cutoff:
+                r["status"] = "expired"
+                n += 1
+        return n
 
     async def owned_feed_item_ids(self, user_id, item_ids):
         return {i for i in item_ids if i in self.feed and self.feed[i]["user_id"] == user_id}

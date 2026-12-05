@@ -493,7 +493,10 @@ async def test_rest_keys_approvals_and_ask_agent(services, repo):
         assert (await tb.delete(f"/api/agent-bridge/keys/{body['key']['id']}")).status_code == 404
 
         p = await authenticate_agent_key(repo, body["api_key"])
-        it = (await call_tool("propose_feed_items", p, services, {"items": [item()]}))["data"]["items"][0]
+        # Today's date: listing pending items expires ones more than a week old.
+        today = datetime.now(timezone.utc).date().isoformat()
+        it = (await call_tool("propose_feed_items", p, services,
+                              {"items": [item(target_date=today)]}))["data"]["items"][0]
         assert (await tb.post(f"/api/agent-bridge/feed-items/{it['id']}/approve")).status_code == 404
         r = await ta.get("/api/agent-bridge/feed-items")
         assert [x["id"] for x in r.json()["items"]] == [it["id"]]

@@ -17,7 +17,7 @@ from backend.agent_bridge import router as router_mod
 from backend.agent_bridge.auth import authenticate_agent_key
 from backend.agent_bridge.dedupe import is_safe_http_url
 from backend.agent_bridge.feed_integration import filter_by_domains, merge_into_feed, to_feed_item
-from backend.agent_bridge.jobs import sweep_stale_requests
+from backend.agent_bridge.jobs import expire_stale_feed_items, run_all, sweep_stale_requests
 from backend.agent_bridge.keys import (
     SCOPE_BRIDGE_ANSWER,
     SCOPE_READ_KNOWLEDGE,
@@ -300,6 +300,49 @@ async def test_feed_state_machine(services, repo):
         assert (await c.post(f"/api/agent-bridge/feed-items/{ids[1]}/reject")).status_code == 200
     with pytest.raises(InvalidTransitionError):
         await repo.set_feed_item_status(USER_A, ids[1], "approved")
+
+
+async def _propose(services, user, days_ago, url):
+    day = (datetime.now(timezone.utc).date() - timedelta(days=days_ago)).isoformat()
+    res = await call_tool("propose_feed_items", principal(user), services,
+                          {"items": [item(source_url=url, target_date=day)]})
+    return res["data"]["items"][0]["id"]
+
+
+async def test_stale_pending_feed_items_expire(services, repo):
+    stale = await _propose(services, USER_A, 8, "https://e.com/stale")
+    edge = await _propose(services, USER_A, 7, "https://e.com/edge")
+    fresh = await _propose(services, USER_A, 0, "https://e.com/fresh")
+    approved = await _propose(services, USER_A, 30, "https://e.com/approved")
+    await repo.set_feed_item_status(USER_A, approved, "approved")
+    other = await _propose(services, USER_B, 8, "https://e.com/other")
+
+    # Scoped to one user: B's stale card is untouched.
+    assert await repo.expire_feed_items(USER_A) == 1
+    assert repo.feed[stale]["status"] == "expired"
+    assert repo.feed[stale]["reviewed_at"] is None
+    assert [repo.feed[i]["status"] for i in (edge, fresh, approved, other)] == [
+        "pending", "pending", "approved", "pending"]
+
+    # The global job reaches every user, and is idempotent.
+    assert await expire_stale_feed_items(repo) == 1
+    assert repo.feed[other]["status"] == "expired"
+    assert await run_all(repo) == {"requests": {"expired": 0, "failed": 0},
+                                   "feed_items_expired": 0}
+    # An expired card can't be approved.
+    with pytest.raises(InvalidTransitionError):
+        await repo.set_feed_item_status(USER_A, stale, "approved")
+
+
+async def test_listing_pending_feed_items_expires_stale_ones(services, repo):
+    stale = await _propose(services, USER_A, 9, "https://e.com/stale")
+    fresh = await _propose(services, USER_A, 1, "https://e.com/fresh")
+    async with rest_client(services, USER_A) as c:
+        r = await c.get("/api/agent-bridge/feed-items")
+        assert r.status_code == 200
+        assert [i["id"] for i in r.json()["items"]] == [fresh]
+        r = await c.get("/api/agent-bridge/feed-items", params={"status": "expired"})
+        assert [i["id"] for i in r.json()["items"]] == [stale]
 
 
 # ---------------------------------------------------------------------------
